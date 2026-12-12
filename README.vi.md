@@ -34,7 +34,7 @@ docker compose up --build -d
 
 ## Phát triển local
 
-Dùng Node.js 22 (CI) và npm. Làm việc trên nhánh `APIGateway_implement`, sao chép `.env.example` thành `.env`, bảo đảm Gateway backend có thể truy cập.
+Dùng Node.js 22 và npm (Docker builder cũng dùng Node 22). Làm việc trên nhánh `APIGateway_implement`, bảo đảm Gateway backend có thể truy cập và cài dependencies bằng `npm ci`.
 
 ## Cấu hình
 
@@ -43,7 +43,9 @@ Dùng Node.js 22 (CI) và npm. Làm việc trên nhánh `APIGateway_implement`, 
 | `VITE_APP_API_URL_MS` | http://localhost:8084 |
 | `VITE_APP_API_URL_ES` | http://localhost:8084 |
 
-Thiết lập biến trong môi trường tiến trình hoặc cấu hình chạy của IDE. Docker Compose đọc `.env` ở root; khi chạy độc lập, runtime có thể không tự đọc file này.
+Vite cấu hình `envDir` là **thư mục cha** của thư mục frontend. Trong checkout tích hợp (`DoAn1_BhpWebsite/Project_1`), Vite đọc `.env` tại root tích hợp. Với clone độc lập, sao chép `.env.example` của repository này thành `.env` trong thư mục cha của clone, hoặc đặt các biến trong môi trường tiến trình trước khi chạy Vite. `.env` bên trong thư mục frontend không thuộc env directory đã cấu hình. Tránh ghi đè `.env` có sẵn ở thư mục cha.
+
+Compose đọc `.env` ở root tích hợp để nội suy và truyền hai URL làm Docker build arguments. Chúng được nhúng vào bản build trình duyệt; cần build lại sau khi thay đổi. `vite.config.ts` cũng định nghĩa `process.env.GEMINI_API_KEY` từ môi trường thư mục cha. Nếu được tham chiếu, giá trị có thể bị nhúng và lộ trong client assets: không đặt secret ở đây. Xóa định nghĩa này cần thay đổi code riêng.
 
 ## Khởi động development server
 
@@ -56,7 +58,9 @@ Mở `http://localhost:3000`. Để chạy bản build tương tự môi trườ
 
 ## Kiểu dữ liệu API và tổ chức nguồn
 
-Khi Gateway đang chạy, dùng `npm run codegen:ms` và `npm run codegen:es` để sinh lại kiểu API. Script `npm run codegen` hiện gọi pnpm. Mã nguồn tách route (`src/app/routes/`), tính năng (`src/features/`), component tái sử dụng (`src/components/`), hook (`src/hooks/`), thư viện (`src/lib/`) và kiểu API (`src/types/`).
+Khi Gateway đang chạy, dùng `npm run codegen:ms` và `npm run codegen:es` để sinh lại kiểu API. Script `npm run codegen` hiện gọi pnpm. React Router định nghĩa route công khai, route học sinh cần đăng nhập và route admin có role guard trong `src/app/router.tsx`; backend vẫn chịu trách nhiệm phân quyền. TanStack Query quản lý server state và Zustand dùng cho client state. Mã nguồn tách route (`src/app/routes/`), tính năng (`src/features/`), component tái sử dụng (`src/components/`), hook (`src/hooks/`), thư viện (`src/lib/`) và kiểu API (`src/types/`).
+
+Xem [hướng dẫn cấu trúc code](docs/CODEBASE_STRUCTURE.react-spring-mysql.v2.md), [hướng dẫn Management API](docs/guide/API%20Guide%200%20-%20Danh%20muc%20module.md) và [tổng quan Exam API](docs/es-guide/API_GUIDE_0_OVERVIEW.md); đối chiếu các hướng dẫn cũ với endpoint hiện tại.
 
 ## Hình ảnh giao diện
 
@@ -86,4 +90,4 @@ npm run lint
 npm run build
 ```
 
-Các lệnh dựa trên cấu hình build/CI của dự án; chưa được thực thi trong lượt soạn tài liệu này.
+Build tạo static assets trong `dist/`. Docker image phục vụ chúng bằng Nginx.

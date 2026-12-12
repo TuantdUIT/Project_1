@@ -34,7 +34,7 @@ docker compose up --build -d
 
 ## Local development
 
-Use Node.js 22 (CI) and npm. Work on branch `APIGateway_implement`, copy `.env.example` to `.env`, and ensure the backend gateway is reachable.
+Use Node.js 22 and npm (the Docker builder also uses Node 22). Work on branch `APIGateway_implement` and ensure the backend gateway is reachable. Install dependencies with `npm ci`.
 
 ## Configuration
 
@@ -43,7 +43,9 @@ Use Node.js 22 (CI) and npm. Work on branch `APIGateway_implement`, copy `.env.e
 | `VITE_APP_API_URL_MS` | http://localhost:8084 |
 | `VITE_APP_API_URL_ES` | http://localhost:8084 |
 
-Set variables in the process environment or your IDE run configuration. Docker Compose reads the root `.env` file; standalone runtimes may not automatically load it.
+Vite sets `envDir` to the **parent** of the frontend directory. In the integration checkout (`DoAn1_BhpWebsite/Project_1`), Vite reads the integration root `.env`. For a standalone clone, copy this repository's `.env.example` to `.env` in the clone's parent directory, or set the variables in the process environment before running Vite. A `.env` inside the frontend directory is not the configured Vite env directory. Avoid overwriting an existing parent `.env`.
+
+Compose reads the integration root `.env` for interpolation and passes the two URLs as Docker build arguments. They are embedded in the browser build; rebuild after changing them. `vite.config.ts` also defines `process.env.GEMINI_API_KEY` from the parent environment. A referenced value can be embedded in client assets and exposed: do not put secrets there. Removing this definition requires a separate code change.
 
 ## Start the development server
 
@@ -56,7 +58,9 @@ Open `http://localhost:3000`. For production-style local deployment, use Docker 
 
 ## API types and source organization
 
-With the gateway running, execute `npm run codegen:ms` and `npm run codegen:es` to regenerate API types. The existing `npm run codegen` script invokes pnpm. The source tree separates application routes (`src/app/routes/`), feature modules (`src/features/`), reusable components (`src/components/`), hooks (`src/hooks/`), library utilities (`src/lib/`) and generated API types (`src/types/`).
+With the gateway running, execute `npm run codegen:ms` and `npm run codegen:es` to regenerate API types. The existing `npm run codegen` script invokes pnpm. React Router defines public, authenticated student and role-guarded admin routes in `src/app/router.tsx`; authorization remains the backend?s responsibility. TanStack Query manages server state and Zustand is available for client state. The source tree separates application routes (`src/app/routes/`), feature modules (`src/features/`), reusable components (`src/components/`), hooks (`src/hooks/`), library utilities (`src/lib/`) and generated API types (`src/types/`).
+
+See the [codebase guide](docs/CODEBASE_STRUCTURE.react-spring-mysql.v2.md), [Management API guide](docs/guide/API%20Guide%200%20-%20Danh%20muc%20module.md), and [Exam API overview](docs/es-guide/API_GUIDE_0_OVERVIEW.md); verify older guides against current endpoints.
 
 ## Screenshots
 
@@ -86,4 +90,4 @@ npm run lint
 npm run build
 ```
 
-These commands are configured or derived from the project build/CI setup; they have not been executed as part of this documentation draft.
+The build produces static assets in `dist/`. The Docker image serves them with Nginx.
