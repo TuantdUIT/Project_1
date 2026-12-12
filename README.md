@@ -1,20 +1,7 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# BHP Website ? Frontend
 
-# Run and deploy your AI Studio app
+**English** ? [Ti?ng Vi?t](README.vi.md)
 
-This contains everything you need to run your app locally.
+The current frontend development and its documentation are on [`APIGateway_implement`](https://github.com/TuantdUIT/Project_1/tree/APIGateway_implement). See its [English README](https://github.com/TuantdUIT/Project_1/blob/APIGateway_implement/README.md) for setup, configuration, build, and screenshots.
 
-View your app in AI Studio: https://ai.studio/apps/20b0a65b-0f70-45e7-87b9-f7185247cf48
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+For the full system and Docker Compose, see the [integration repository](https://github.com/PhDuy2005/DoAn1_BhpWebsite). This `main` branch does not contain the current development branch. The integration repository pins a specific frontend revision; follow its submodule instructions when reproducing that revision.
